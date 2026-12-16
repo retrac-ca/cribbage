@@ -3,7 +3,52 @@ import { randomBytes } from "node:crypto";
 
 function testPassword() { return `RETRAC-test-${randomBytes(24).toString("base64url")}`; }
 
+test("theme follows system preference and persists manual selection", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem("theme-test-initialized")) {
+      localStorage.removeItem("retrac-cribbage-theme");
+      sessionStorage.setItem("theme-test-initialized", "true");
+    }
+  });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "day");
+  await page.getByRole("button", { name: /theme preference: system/i }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "day");
+  expect(await page.evaluate(() => localStorage.getItem("retrac-cribbage-theme"))).toBe("day");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "day");
+  await page.getByRole("button", { name: /theme preference: day/i }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
+  expect(await page.evaluate(() => localStorage.getItem("retrac-cribbage-theme"))).toBe("night");
+
+  await page.getByRole("button", { name: /theme preference: night/i }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
+  expect(await page.evaluate(() => localStorage.getItem("retrac-cribbage-theme"))).toBeNull();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "day");
+
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.goto("/login");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect(page.getByRole("button", { name: /theme preference: system/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /welcome back/i })).toBeVisible();
+  await page.getByRole("button", { name: /theme preference: system/i }).click();
+  await page.getByRole("button", { name: /theme preference: day/i }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
+  expect(await page.locator(".auth-main").evaluate(element => getComputedStyle(element).backgroundColor)).toBe("rgb(20, 29, 26)");
+});
+
 test("account, persistent complete game, history, stats, and logout", async ({ page, browser }) => {
+  await page.emulateMedia({ colorScheme: "light" });
   const email = `player-${Date.now()}@example.com`;
   const password = testPassword();
   await page.goto("/");
@@ -21,6 +66,11 @@ test("account, persistent complete game, history, stats, and logout", async ({ p
   await page.getByLabel("PLAY AGAINST").selectOption("easy");
   await page.getByRole("button", { name: /deal me in/i }).click();
   await expect(page.getByRole("heading", { name: /build your hand/i })).toBeVisible();
+  await page.getByRole("button", { name: /theme preference: system/i }).click();
+  await page.getByRole("button", { name: /theme preference: day/i }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
+  expect(await page.locator(".game-table").evaluate(element => getComputedStyle(element).backgroundColor)).toBe("rgb(32, 43, 38)");
+  expect(await page.locator(".player-cards .game-card").first().evaluate(element => getComputedStyle(element).backgroundColor)).toBe("rgb(255, 253, 248)");
   let snapshot = await page.evaluate(async () => (await fetch("/api/games/active")).json());
   const gameId = snapshot.game.id as string;
   expect(snapshot.game.hands[1]).toHaveLength(0);
