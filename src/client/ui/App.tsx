@@ -3,6 +3,7 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-r
 import { api, ApiError, type Game, type User } from "../api";
 import { authClient } from "../auth-client";
 import { AuthPage } from "./Auth";
+import { BrandEmblem } from "./BrandEmblem";
 import { GamePage } from "./Game";
 import { ThemeControl } from "./ThemeControl";
 
@@ -57,7 +58,7 @@ function Home() {
 }
 
 function Mark({ light = false }: { light?: boolean }) {
-  return <Link to="/" className={`brand ${light ? "brand-light" : ""}`} aria-label="RETRAC Cribbage home"><span className="brand-icon"><span>R</span></span><span className="brand-copy"><strong>RETRAC</strong><small>CRIBBAGE CLUB</small></span></Link>;
+  return <Link to="/" className={`brand ${light ? "brand-light" : ""}`} aria-label="RETRAC Cribbage home"><span className="brand-icon"><BrandEmblem /></span><span className="brand-copy"><strong>RETRAC</strong><small>CRIBBAGE CLUB</small></span></Link>;
 }
 
 function Landing() {

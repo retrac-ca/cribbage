@@ -47,6 +47,29 @@ test("theme follows system preference and persists manual selection", async ({ p
   expect(await page.locator(".auth-main").evaluate(element => getComputedStyle(element).backgroundColor)).toBe("rgb(20, 29, 26)");
 });
 
+test("crib-board emblem and wordmark remain crisp across themes and mobile", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const mark = page.locator(".landing-nav .brand");
+  const emblem = mark.locator(".brand-emblem");
+  await expect(emblem).toBeVisible();
+  await expect(mark.locator(".brand-copy strong")).toHaveText("RETRAC");
+  expect(await emblem.evaluate(element => element.getBoundingClientRect().width)).toBe(37);
+  expect(await emblem.locator(".emblem-peg").count()).toBe(2);
+  expect(await mark.locator(".brand-icon").evaluate(element => getComputedStyle(element).getPropertyValue("--emblem-line").trim())).toBe("#315844");
+  const favicon = await page.request.get(new URL("/favicon.svg", page.url()).href);
+  expect(favicon.ok()).toBe(true);
+  expect(favicon.headers()["content-type"]).toContain("image/svg+xml");
+
+  await page.getByRole("button", { name: /theme preference: system/i }).click();
+  await page.getByRole("button", { name: /theme preference: day/i }).click();
+  expect(await mark.locator(".brand-icon").evaluate(element => getComputedStyle(element).getPropertyValue("--emblem-line").trim())).toBe("#e5d4a8");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await emblem.evaluate(element => element.getBoundingClientRect().width)).toBe(31);
+  await expect(emblem).toBeVisible();
+});
+
 test("account, persistent complete game, history, stats, and logout", async ({ page, browser }) => {
   await page.emulateMedia({ colorScheme: "light" });
   const email = `player-${Date.now()}@example.com`;
@@ -66,6 +89,7 @@ test("account, persistent complete game, history, stats, and logout", async ({ p
   await page.getByLabel("PLAY AGAINST").selectOption("easy");
   await page.getByRole("button", { name: /deal me in/i }).click();
   await expect(page.getByRole("heading", { name: /build your hand/i })).toBeVisible();
+  await expect(page.locator(".game-brand .brand-emblem")).toBeVisible();
   await page.getByRole("button", { name: /theme preference: system/i }).click();
   await page.getByRole("button", { name: /theme preference: day/i }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
@@ -150,6 +174,7 @@ test("account, persistent complete game, history, stats, and logout", async ({ p
   const signOutResponse = page.waitForResponse(response => response.url().endsWith("/api/auth/sign-out") && response.request().method() === "POST");
   await page.getByRole("button", { name: /log out/i }).click();
   expect((await signOutResponse).ok()).toBe(true);
+  await expect(page).toHaveURL(/\/$/);
   await page.goto("/game");
   await expect(page).toHaveURL(/\/login$/);
   const clearedSession = await page.evaluate(async () => (await fetch("/api/auth/get-session")).json());

@@ -173,3 +173,20 @@ html[data-theme="night"] .game-toast{background:#70463d}
   .game-header-center{display:none}
   .legal-actions{gap:8px}
 }
+
+/* Shared crib-board and ace emblem; the SVG paths inherit these theme tokens. */
+.brand-icon{border:0;color:var(--emblem-line);--emblem-line:#315844;--emblem-board:#dce5d8;--emblem-track:#9a7846;--emblem-peg:#d6ad5e;--emblem-peg-outline:#72572f;--emblem-card:#f8f5eb;--emblem-suit:#ad514b}
+.brand-icon:after{content:none}
+.brand-icon .brand-emblem{display:block;width:100%;height:100%;overflow:visible}
+.emblem-ring{fill:none;stroke:var(--emblem-line);stroke-width:1.25}
+.emblem-board{fill:var(--emblem-board);stroke:var(--emblem-line);stroke-width:1.1}
+.emblem-hole{fill:var(--emblem-track)}
+.emblem-peg{fill:var(--emblem-peg);stroke:var(--emblem-peg-outline);stroke-width:.65}
+.emblem-peg-light{fill:var(--emblem-card);stroke:var(--emblem-line)}
+.emblem-card{fill:var(--emblem-card);stroke:var(--emblem-line);stroke-width:1}
+.emblem-suit{fill:var(--emblem-suit)}
+.brand-light .brand-icon{--emblem-line:#e5d4a8;--emblem-board:#244536;--emblem-track:#c0ac7a;--emblem-peg:#e4c47e;--emblem-peg-outline:#624b2d;--emblem-card:#f5f1e7;--emblem-suit:#ad514b}
+.game-brand .brand-icon{--emblem-line:#e5d4a8;--emblem-board:#244536;--emblem-track:#c0ac7a;--emblem-peg:#e4c47e;--emblem-peg-outline:#624b2d;--emblem-card:#f5f1e7;--emblem-suit:#ad514b}
+html[data-theme="night"] .brand-icon{--emblem-line:#d7c795;--emblem-board:#213b30;--emblem-track:#b49a5f;--emblem-peg:#e4c47e;--emblem-peg-outline:#604b2c;--emblem-card:#f3efe4;--emblem-suit:#ad514b}
+html[data-theme="night"] .brand-light .brand-icon,html[data-theme="night"] .game-brand .brand-icon{--emblem-line:#e5d4a8;--emblem-board:#244536;--emblem-track:#c0ac7a;--emblem-peg:#e4c47e;--emblem-peg-outline:#624b2d;--emblem-card:#f5f1e7;--emblem-suit:#ad514b}
+html[data-theme="day"] .landing .brand-light .brand-icon{--emblem-line:#315844;--emblem-board:#dce5d8;--emblem-track:#9a7846;--emblem-peg:#d6ad5e;--emblem-peg-outline:#72572f;--emblem-card:#f8f5eb;--emblem-suit:#ad514b}
