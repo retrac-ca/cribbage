@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { authClient } from "../auth-client";
 import { Mark, useAuth } from "./App";
+import { Icon } from "./Icon";
 import { ThemeControl } from "./ThemeControl";
 
 declare global { interface Window { turnstile?: { render: (container: HTMLElement, options: { sitekey: string; callback: (token: string) => void; "expired-callback": () => void; "error-callback": () => void }) => string; remove: (widgetId: string) => void } } }
@@ -64,7 +65,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const title = mode === "login" ? "Welcome back." : mode === "register" ? "Pull up a chair." : mode === "forgot" ? "Forgot your password?" : "A fresh start.";
   const subtitle = mode === "login" ? "Your next hand is waiting." : mode === "register" ? "Your seat at the table is just a few details away." : mode === "forgot" ? "Enter the email on your account and we'll send a reset link if delivery is enabled." : "Choose a new password for your account.";
 
-  return <main className="auth-layout"><section className="auth-aside"><div className="auth-aside-top"><Mark light /><span>EST. SINCE THE FIRST DEAL</span></div><div className="auth-aside-center"><div className="auth-flower">✳</div><p>“The best games are<br />the ones that make<br />you think.”</p><span>GOOD CARDS. BETTER COMPANY.</span></div><div className="auth-aside-bottom"><span>RETRAC CRIBBAGE</span><span>crib.retrac.ca</span></div></section>
+  return <main className="auth-layout"><section className="auth-aside"><div className="auth-aside-top"><Mark light /><span>EST. SINCE THE FIRST DEAL</span></div><div className="auth-aside-center"><div className="auth-accent-icon"><Icon name="card" size={27} /></div><p>“The best games are<br />the ones that make<br />you think.”</p><span>GOOD CARDS. BETTER COMPANY.</span></div><div className="auth-aside-bottom"><span>RETRAC CRIBBAGE</span><span>crib.retrac.ca</span></div></section>
      <section className="auth-main"><ThemeControl className="auth-theme-control" /><div className="auth-mobile-brand"><Mark /></div><div className="auth-form-wrap"><span className="eyebrow eyebrow-dark">{mode === "login" ? "BACK AT THE TABLE" : mode === "register" ? "A NEW PLAYER JOINS" : "ACCOUNT RECOVERY"}</span><h1>{title}</h1><p className="auth-subtitle">{subtitle}</p>
        <form onSubmit={event => void submit(event)}>
         {(mode === "login" || mode === "register" || mode === "forgot") && <label>Email address<input type="email" autoComplete="email" required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" /></label>}

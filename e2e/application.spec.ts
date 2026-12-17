@@ -65,9 +65,14 @@ test("crib-board emblem and wordmark remain crisp across themes and mobile", asy
   await page.getByRole("button", { name: /theme preference: day/i }).click();
   expect(await mark.locator(".brand-icon").evaluate(element => getComputedStyle(element).getPropertyValue("--emblem-line").trim())).toBe("#e5d4a8");
 
-  await page.setViewportSize({ width: 390, height: 844 });
-  expect(await emblem.evaluate(element => element.getBoundingClientRect().width)).toBe(31);
-  await expect(emblem).toBeVisible();
+  for (const width of [320, 390, 540, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    const expectedSize = width <= 600 ? 31 : 37;
+    expect(await emblem.evaluate(element => element.getBoundingClientRect().width)).toBe(expectedSize);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(await page.locator("body").innerText()).not.toContain(String.fromCodePoint(0x2733));
+    await expect(emblem).toBeVisible();
+  }
 });
 
 test("account, persistent complete game, history, stats, and logout", async ({ page, browser }) => {
@@ -83,6 +88,7 @@ test("account, persistent complete game, history, stats, and logout", async ({ p
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: /create my account/i }).click();
   await expect(page.getByRole("heading", { name: /good .* test/i })).toBeVisible();
+  expect(await page.locator("body").innerText()).not.toContain(String.fromCodePoint(0x2733));
   const sessionCookie = (await page.context().cookies()).find(cookie => cookie.name === "__Secure-retrac_session");
   expect(sessionCookie).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax", path: "/" });
 
@@ -90,6 +96,8 @@ test("account, persistent complete game, history, stats, and logout", async ({ p
   await page.getByRole("button", { name: /deal me in/i }).click();
   await expect(page.getByRole("heading", { name: /build your hand/i })).toBeVisible();
   await expect(page.locator(".game-brand .brand-emblem")).toBeVisible();
+  expect(await page.locator("body").innerText()).not.toContain(String.fromCodePoint(0x2733));
+  expect(await page.locator(".card-back-emblem").count()).toBeGreaterThan(0);
   await page.getByRole("button", { name: /theme preference: system/i }).click();
   await page.getByRole("button", { name: /theme preference: day/i }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
